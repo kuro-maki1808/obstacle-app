@@ -87,8 +87,9 @@ async function detect() {
     for (let gy = 0; gy < S/s; gy++)
       for (let gx = 0; gx < S/s; gx++, k += 85)
         for (const id in OBJ) {
+          if (id === "pole") continue;   // 電柱は専用モデルで調べる
           const score = d[k+4] * d[k+5+ +id];
-          if (score < .4) continue;
+          if (!(score >= .4)) continue;
           const cx = (d[k]+gx)*s/r, cy = (d[k+1]+gy)*s/r;
           const w = Math.exp(d[k+2])*s/r, h = Math.exp(d[k+3])*s/r;
           found.push({id, score, x1:cx-w/2, y1:cy-h/2, x2:cx+w/2, y2:cy+h/2});
@@ -101,7 +102,7 @@ async function detect() {
   const t = res[pole.outputNames[0]], p = t.data, m = t.dims[2];
   for (let i = 0; i < m; i++) {
     const score = p[4*m+i];
-    if (score < .4) continue;
+    if (!(score >= .4)) continue;
     const cx = p[i]/r, cy = p[m+i]/r, w = p[2*m+i]/r, h = p[3*m+i]/r;
     found.push({id:"pole", score, x1:cx-w/2, y1:cy-h/2, x2:cx+w/2, y2:cy+h/2});
   }
